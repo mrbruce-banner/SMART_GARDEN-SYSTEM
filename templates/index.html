@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Garden AI</title>
+
+<style>
+/* GENERAL STYLES */
+body{
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,#020617,#0f172a);
+  color:white;
+  text-align:center;
+  background-image: url("/static/img/foodbg.png");
+  background-size: cover;
+  background-position: center;
+}
+
+/* TITLE */
+h1{
+  margin:20px 0;
+  color:#f6ff00;
+  text-shadow:0 0 50px #fa0a0a;
+  font-size:clamp(1.5rem, 5vw, 2.5rem);
+}
+
+/* TANK */
+.tank{
+  width:500px;
+  height:160px;
+  border:3px solid #1909f8;
+  margin:20px auto;
+  border-radius:10px;
+  position:relative;
+  box-shadow:0 0 20px #094ded;
+}
+
+.water{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:60%;
+  background:linear-gradient(#2563eb,#0744ed);
+  animation:wave 2s infinite linear;
+}
+
+@keyframes wave{
+  0%{filter:brightness(1)}
+  50%{filter:brightness(1.4)}
+  100%{filter:brightness(1)}
+}
+
+/* MOTOR */
+.motor{
+  margin:10px auto;
+  width:90%;
+  max-width:300px;
+  padding:12px;
+  background:#020617;
+  border-radius:10px;
+  box-shadow:0 0 15px #000;
+  font-size:clamp(0.8rem, 2.5vw, 1rem);
+}
+
+/* PIPE AREA */
+.pipeline-container{
+  position: relative;
+  width:90%;
+  max-width:1000px;
+  margin: 30px auto 50px auto;
+}
+
+/* MAIN PIPE */
+.mainPipe{
+  width:12px;
+  height:150px;
+  background:#334155;
+  margin:0 auto;
+  position:relative;
+}
+
+/* BRANCHES */
+.branch{
+  position:absolute;
+  top:150px; /* below main pipe */
+  height:12px;
+  background:#334155;
+  border-radius:6px;
+}
+
+.branch.tomato{
+  left: calc(50% + 150px);
+  width:180px;
+}
+
+.branch.potato{
+  left: calc(50% - 90px);
+  width:180px;
+}
+
+.branch.apple{
+  left: calc(50% - 360px);
+  width:180px;
+}
+
+/* FLOW */
+.flow{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#38bdf8,#22d3ee,#38bdf8);
+  background-size:200%;
+  animation:water 2s linear infinite;
+}
+
+/* GARDEN CARDS */
+.garden-container{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap:40px;
+  justify-items:center;
+  margin-top:60px;
+  padding-bottom:50px;
+}
+
+.garden{
+  width:180px;
+  background:#020617;
+  border-radius:12px;
+  padding:10px;
+  box-shadow:0 0 20px black;
+  transition:0.3s;
+}
+
+.garden:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 25px #38bdf8;
+}
+
+.garden img{
+  width:100%;
+  border-radius:8px;
+  height:100px;
+  object-fit:cover;
+}
+
+/* VALVE BUTTON */
+button{
+  margin-top:6px;
+  padding:6px 12px;
+  border:none;
+  border-radius:6px;
+  background:#22c55e;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#16a34a;
+}
+
+/* STATUS LIGHT */
+.status{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:red;
+  display:inline-block;
+  margin-left:8px;
+  box-shadow:0 0 6px red;
+}
+
+.green{
+  background:#22c55e;
+  box-shadow:0 0 8px #22c55e;
+}
+
+/* SOIL SENSOR */
+.sensor{
+  margin-top:5px;
+  font-size:12px;
+  color:#facc15;
+}
+
+/* RESPONSIVE */
+@media (max-width:768px){
+  .branch.tomato{
+    left:50%;
+    transform:translateX(80px);
+    width:100px;
+  }
+  .branch.potato{
+    left:50%;
+    transform:translateX(-50px);
+    width:100px;
+  }
+  .branch.apple{
+    left:50%;
+    transform:translateX(-180px);
+    width:100px;
+  }
+}
+</style>
+</head>
+
+<body>
+<h1>🌱 Smart Garden AI Irrigation System</h1>
+
+<!-- TANK -->
+<div class="tank">
+  <div class="water"></div>
+</div>
+
+<div class="motor" id="motorStatus">
+⚙ Motor OFF
+</div>
+
+<!-- PIPE SYSTEM -->
+<div class="pipeline-container">
+  <div class="mainPipe"></div>
+
+  <!-- Branches -->
+  <div class="branch tomato"><div id="flowTop" class="flow"></div></div>
+  <div class="branch potato"><div id="flowRight" class="flow"></div></div>
+  <div class="branch apple"><div id="flowLeft" class="flow"></div></div>
+</div>
+
+<!-- GARDEN CARDS -->
+<div class="garden-container">
+  <!-- TOMATO -->
+  <div class="garden tomato">
+    <img src="/static/img/tomato.jpg">
+    <h3>🍅 Tomato</h3>
+    <button onclick="toggleValve('tomato')">Valve</button>
+    <span id="s_tomato" class="status"></span>
+    <div class="sensor" id="soil_tomato">Soil: --</div>
+  </div>
+
+  <!-- POTATO -->
+  <div class="garden potato">
+    <img src="/static/img/potato.jpg">
+    <h3>🥔 Potato</h3>
+    <button onclick="toggleValve('potato')">Valve</button>
+    <span id="s_potato" class="status"></span>
+    <div class="sensor" id="soil_potato">Soil: --</div>
+  </div>
+
+  <!-- APPLE -->
+  <div class="garden apple">
+    <img src="/static/img/apple.jpg">
+    <h3>🍎 Apple</h3>
+    <button onclick="toggleValve('apple')">Valve</button>
+    <span id="s_apple" class="status"></span>
+    <div class="sensor" id="soil_apple">Soil: --</div>
+  </div>
+</div>
+
+<script>
+let valves={};
+
+function toggleValve(name){
+  let state = valves[name] ? "close" : "open";
+  fetch("/valve/"+name+"/"+state)
+  .then(()=>pollStatus());
+}
+
+function updateUI(data){
+  valves=data.valves;
+  for(let v in valves){
+    let el=document.getElementById("s_"+v);
+    if(valves[v]){
+      el.classList.add("green");
+    } else {
+      el.classList.remove("green");
+    }
+  }
+
+  /* PIPE FLOW */
+  document.getElementById("flowTop").style.width = (valves.tomato && data.motor) ? "100%" : "0%";
+  document.getElementById("flowRight").style.width = (valves.potato && data.motor) ? "100%" : "0%";
+  document.getElementById("flowLeft").style.width = (valves.apple && data.motor) ? "100%" : "0%";
+
+  /* MOTOR */
+  document.getElementById("motorStatus").innerText = data.motor ? "⚙ Motor RUNNING (CLI CONTROL)" : "⚙ Motor OFF";
+
+  /* SOIL */
+  if(data.soil){
+    document.getElementById("soil_tomato").innerText="Soil: "+data.soil.tomato+" %";
+    document.getElementById("soil_potato").innerText="Soil: "+data.soil.potato+" %";
+    document.getElementById("soil_apple").innerText="Soil: "+data.soil.apple+" %";
+  }
+}
+
+function pollStatus(){
+  fetch("/status")
+  .then(res=>res.json())
+  .then(data=>{
+    updateUI(data);
+  });
+}
+
+setInterval(pollStatus,1000);
+</script>
+</body>
+</html>
